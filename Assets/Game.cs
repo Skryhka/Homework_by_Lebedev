@@ -7,35 +7,32 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject dice;
     [SerializeField] private GameObject centerBones;
     [SerializeField] private int bonesCount = 2;
-    [SerializeField] private float speedThreshold = 0.1f;
-    [SerializeField] private float sideThreshold = 0.95f;
     private bool resultsChecked = false;
+    private int points = 0;
 
+    private List<DiceScript> bones = new List<DiceScript>();
 
-    public List<GameObject> bones = new List<GameObject>();
-
-    private IEnumerator CheckDiceResults()
+    private void CheckDiceResults()
     {
-        yield return new WaitUntil(AllDiceStopped);
-
         foreach (var bone in bones)
         {
-            var point = GetUpwardSide(bone);
-            Debug.Log($"Очки {point}");
+            var point = bone.CurentSide;
+            points += point;
+            Debug.Log($"Очки :{point}");
         }
+        Debug.Log($"Сумма:{points}");
     }
 
     private bool AllDiceStopped()
     {
         foreach (var bone in bones)
         {
-            var rb = bone.GetComponent<Rigidbody>();
-            if (rb != null && !IsBodyAtRest(rb))
+            if (bone.IsRest == false)
             {
-                return false; 
+                return false;
             }
         }
-        return true; 
+        return true;
     }
 
     private void CreateCubes()
@@ -44,8 +41,8 @@ public class GameManager : MonoBehaviour
         {
             float randomX = Random.Range(-2f, 2f);
             float randomZ = Random.Range(-2f, 2f);
-            var position = new Vector3 (centerBones.transform.position.x + randomX,
-                centerBones.transform.position.y, 
+            var position = new Vector3(centerBones.transform.position.x + randomX,
+                centerBones.transform.position.y,
                 centerBones.transform.position.z + randomZ);
 
             var randomEuler = new Vector3(
@@ -59,9 +56,9 @@ public class GameManager : MonoBehaviour
             if (rb != null)
             {
                 rb.AddForce(Random.insideUnitSphere * 5f, ForceMode.Impulse);
-            } 
-
-            bones.Add(cube);
+            }
+            var d6 = cube.AddComponent<DiceScript>();
+            bones.Add(d6);
         }
     }
 
@@ -72,16 +69,11 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (resultsChecked == false)
+        if (!resultsChecked && AllDiceStopped())
         {
-            StartCoroutine(CheckDiceResults());
+            CheckDiceResults();
             resultsChecked = true;
             Debug.Log($"конец");
         }
-    }
-
-    public bool IsBodyAtRest(Rigidbody rb)
-    {
-        return rb.linearVelocity.magnitude < speedThreshold;
     }
 }

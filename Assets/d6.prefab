@@ -149,8 +149,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64c1ac0b152c3df49b2c7aa608a231d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sideThreshold: 0.9
-  speedThreshold: 0.1
   rb: {fileID: 4096192365468824584}
-  timer: 0
-  timerMax: 0.5
+  speedThreshold: 0.1

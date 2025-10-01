@@ -3,9 +3,19 @@ using UnityEngine;
 
 public class DiceScript : MonoBehaviour
 {
+    [SerializeField] private Rigidbody rb;
     public int CurentSide { get; private set; }
+    public bool IsRest { get; private set; }
+    private bool isRest = false;
+    [SerializeField] private float speedThreshold = 0.1f;
 
-    public int GetUpwardSide()
+    private void Start()
+    {
+        if (rb == null)
+            rb = GetComponent<Rigidbody>();
+    }
+
+    private int GetUpwardSide()
     {
         Vector3[] directions = new Vector3[]
         {
@@ -17,14 +27,14 @@ public class DiceScript : MonoBehaviour
             -transform.forward   // 3
         };
 
-        int[] values = new int[] { 1, 6, 5, 2, 4, 3 };
+        int[] values = new int[] { 5, 2, 4, 3, 1, 6 };
 
-        float maxDot = -1f;
-        int bestSide = 1;
+        var maxDot = -1f;
+        var bestSide = 1;
 
-        for (int i = 0; i < directions.Length; i++)
+        for (var i = 0; i < directions.Length; i++)
         {
-            float dot = Vector3.Dot(directions[i], Vector3.up);
+            var dot = Vector3.Dot(directions[i], Vector3.up);
             if (dot > maxDot)
             {
                 maxDot = dot;
@@ -33,5 +43,17 @@ public class DiceScript : MonoBehaviour
         }
 
         return bestSide;
+    }
+    private void Update()
+    {
+        if (!isRest && IsBodyAtRest(rb))
+        {
+            CurentSide = GetUpwardSide();
+            IsRest = true;
+        }
+    }
+    private bool IsBodyAtRest(Rigidbody rb)
+    {
+        return rb.linearVelocity.magnitude < speedThreshold;
     }
 }
